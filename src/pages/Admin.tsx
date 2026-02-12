@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
-import { Lock, LogOut, Trash2 } from 'lucide-react';
+import { LogOut, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import React from 'react';
 
 const Admin = () => {
     const [session, setSession] = useState<any>(null);
