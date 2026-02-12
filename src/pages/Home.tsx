@@ -204,15 +204,20 @@ const Home = () => {
                             <span className="text-usma-black font-bold"> Code de Précision</span> pour propulser votre entreprise au sommet.
                         </p>
 
-                        <div className="flex flex-wrap justify-center lg:justify-start gap-6">
+                        <div className="flex flex-col sm:flex-row flex-wrap justify-center lg:justify-start gap-6 items-center">
                             <a href="#contact" className="btn-primary px-10 py-5 text-xl">Lancer mon projet</a>
-                            <div className="flex -space-x-3 items-center">
-                                {[1, 2, 3, 4].map(i => (
-                                    <div key={i} className="w-12 h-12 rounded-full border-4 border-white bg-gray-200 overflow-hidden shadow-lg">
-                                        <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=Pro${i}`} alt="user" />
-                                    </div>
-                                ))}
-                                <span className="ml-4 text-sm font-black text-gray-400"> +50 Clients satisfaits</span>
+                            <div className="flex items-center gap-3 bg-white px-6 py-3 rounded-full shadow-lg border border-gray-100">
+                                <div className="flex -space-x-3">
+                                    {[1, 2, 3, 4, 5].map(i => (
+                                        <div key={i} className="w-10 h-10 rounded-full border-3 border-white bg-gray-200 overflow-hidden shadow-md">
+                                            <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=Client${i}`} alt="client" />
+                                        </div>
+                                    ))}
+                                </div>
+                                <div className="border-l-2 border-gray-200 pl-3">
+                                    <span className="text-2xl font-black text-usma-black">+180</span>
+                                    <p className="text-xs font-bold text-gray-500 uppercase tracking-wide">Clients Satisfaits</p>
+                                </div>
                             </div>
                         </div>
                     </motion.div>
@@ -223,12 +228,47 @@ const Home = () => {
                         transition={{ duration: 1 }}
                         className="flex-1 relative hidden lg:block"
                     >
-                        <div className="relative bg-black rounded-[2rem] p-1 shadow-[0_50px_100px_rgba(227,6,19,0.2)]">
-                            <img
-                                src="/artifacts/hero_digital_transformation.png"
-                                alt="Tech Design"
-                                className="rounded-[1.8rem] w-full"
-                            />
+                        <div className="relative bg-gradient-to-br from-gray-900 via-black to-gray-800 rounded-[2rem] p-8 shadow-[0_50px_100px_rgba(227,6,19,0.2)]">
+                            {/* SVG Dashboard Illustration */}
+                            <div className="bg-gray-800 rounded-2xl p-6 space-y-4">
+                                <div className="flex items-center justify-between mb-6">
+                                    <div className="flex gap-2">
+                                        <div className="w-3 h-3 rounded-full bg-red-500"></div>
+                                        <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
+                                        <div className="w-3 h-3 rounded-full bg-green-500"></div>
+                                    </div>
+                                    <div className="text-gray-500 text-xs font-mono">dashboard.aidaltech.dz</div>
+                                </div>
+
+                                {/* Chart Bars */}
+                                <div className="grid grid-cols-6 gap-3 h-40 items-end">
+                                    {[60, 85, 45, 95, 70, 88].map((height, i) => (
+                                        <div key={i} className="relative group">
+                                            <div
+                                                className="bg-gradient-to-t from-usma-red to-red-400 rounded-t-lg transition-all duration-500 group-hover:from-red-600 group-hover:to-red-300"
+                                                style={{ height: `${height}%` }}
+                                            ></div>
+                                            <div className="text-center mt-2 text-xs text-gray-500 font-bold">{height}%</div>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                {/* Stats Grid */}
+                                <div className="grid grid-cols-3 gap-4 mt-6">
+                                    <div className="bg-gray-700/50 rounded-xl p-4 border border-gray-600">
+                                        <div className="text-green-400 text-2xl font-black">↑ 24%</div>
+                                        <div className="text-gray-400 text-xs mt-1">Performance</div>
+                                    </div>
+                                    <div className="bg-gray-700/50 rounded-xl p-4 border border-gray-600">
+                                        <div className="text-blue-400 text-2xl font-black">1.2M</div>
+                                        <div className="text-gray-400 text-xs mt-1">Utilisateurs</div>
+                                    </div>
+                                    <div className="bg-gray-700/50 rounded-xl p-4 border border-gray-600">
+                                        <div className="text-usma-red text-2xl font-black">99.9%</div>
+                                        <div className="text-gray-400 text-xs mt-1">Uptime</div>
+                                    </div>
+                                </div>
+                            </div>
                             <motion.div
                                 animate={{ y: [0, -15, 0] }}
                                 transition={{ duration: 4, repeat: Infinity }}
