@@ -1,83 +1,68 @@
 import { useState, useEffect } from 'react';
-import { supabase } from '../lib/supabase';
+import { sql } from '../lib/db';
 import { LogOut, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import React from 'react';
 
 const Admin = () => {
-    const [session, setSession] = useState<any>(null);
+    const [isLoggedIn, setIsLoggedIn] = useState(false);
     const [leads, setLeads] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
-    const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
 
     useEffect(() => {
-        supabase.auth.getSession().then(({ data: { session } }) => {
-            setSession(session);
-            if (session) fetchLeads();
-            setLoading(false);
-        });
-
-        const {
-            data: { subscription },
-        } = supabase.auth.onAuthStateChange((_event, session) => {
-            setSession(session);
-            if (session) fetchLeads();
-        });
-
-        return () => subscription.unsubscribe();
+        const savedAuth = localStorage.getItem('aidaltech_admin_auth');
+        if (savedAuth === 'true') {
+            setIsLoggedIn(true);
+            fetchLeads();
+        }
+        setLoading(false);
     }, []);
 
     const fetchLeads = async () => {
-        const { data, error } = await supabase
-            .from('leads')
-            .select('*')
-            .order('created_at', { ascending: false });
-
-        if (error) {
+        try {
+            const data = await sql`SELECT * FROM leads ORDER BY created_at DESC`;
+            setLeads(data || []);
+        } catch (error) {
             console.error('Error fetching leads:', error);
             toast.error('Erreur chargement leads');
-        } else {
-            setLeads(data || []);
         }
     };
 
-    const handleLogin = async (e: React.FormEvent) => {
+    const handleLogin = (e: React.FormEvent) => {
         e.preventDefault();
-        setLoading(true);
-        const { error } = await supabase.auth.signInWithPassword({
-            email,
-            password,
-        });
-
-        if (error) {
-            toast.error(error.message);
-        } else {
+        // Mot de passe par défaut pour le prototype : aidal2026
+        if (password === 'aidal2026') {
+            setIsLoggedIn(true);
+            localStorage.setItem('aidaltech_admin_auth', 'true');
             toast.success('Bienvenue Admin !');
+            fetchLeads();
+        } else {
+            toast.error('Mot de passe incorrect');
         }
-        setLoading(false);
     };
 
-    const handleLogout = async () => {
-        await supabase.auth.signOut();
+    const handleLogout = () => {
+        setIsLoggedIn(false);
+        localStorage.removeItem('aidaltech_admin_auth');
         toast.success('Déconnecté');
     };
 
     const handleDelete = async (id: string) => {
         if (!confirm('Supprimer ce message ?')) return;
 
-        const { error } = await supabase.from('leads').delete().eq('id', id);
-        if (error) {
-            toast.error('Erreur suppression');
-        } else {
+        try {
+            await sql`DELETE FROM leads WHERE id = ${id}`;
             toast.success('Message supprimé');
             fetchLeads();
+        } catch (error) {
+            toast.error('Erreur suppression');
         }
     };
 
-    if (loading && !session) return <div className="min-h-screen flex items-center justify-center">Chargement...</div>;
+    if (loading && !isLoggedIn) return <div className="min-h-screen flex items-center justify-center">Chargement...</div>;
 
-    if (!session) {
+    if (!isLoggedIn) {
         return (
             <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
                 <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
@@ -87,17 +72,7 @@ const Admin = () => {
                     </div>
                     <form onSubmit={handleLogin} className="space-y-6">
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
-                            <input
-                                type="email"
-                                required
-                                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-usma-red focus:border-usma-red outline-none"
-                                value={email}
-                                onChange={e => setEmail(e.target.value)}
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">Mot de passe</label>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">Mot de passe de sécurité</label>
                             <input
                                 type="password"
                                 required
@@ -108,10 +83,9 @@ const Admin = () => {
                         </div>
                         <button
                             type="submit"
-                            disabled={loading}
                             className="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-usma-red hover:bg-black transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
                         >
-                            {loading ? 'Connexion...' : 'Se connecter'}
+                            Accéder au Dashboard
                         </button>
                     </form>
                 </div>
@@ -183,3 +157,4 @@ const Admin = () => {
 };
 
 export default Admin;
+

@@ -4,7 +4,7 @@ import {
     Code, Database, Globe, Smartphone, MessageSquare, CheckCircle, Menu, X,
     Rocket, Shield, Zap, Search, Cpu, BarChart, Mail, Phone, Clock, Gift
 } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { sql } from '../lib/db';
 import toast from 'react-hot-toast';
 
 // --- ANIMATION VARIANTS ---
@@ -150,17 +150,14 @@ const Home = () => {
         e.preventDefault();
         setLoading(true);
         try {
-            const { error } = await supabase.from('leads').insert([{
-                name: formData.name,
-                email: formData.email,
-                phone: formData.phone,
-                service: formData.service,
-                description: formData.message
-            }]);
-            if (error) throw error;
+            await sql`
+                INSERT INTO leads (name, email, phone, service, description)
+                VALUES (${formData.name}, ${formData.email}, ${formData.phone}, ${formData.service}, ${formData.message})
+            `;
             toast.success('🚀 Demande envoyée ! On vous contacte sous 24h.');
             setFormData({ name: '', email: '', phone: '', service: 'web', message: '' });
         } catch (err) {
+            console.error('Submit error:', err);
             toast.error('Erreur technique. Contactez-nous via WhatsApp.');
         } finally {
             setLoading(false);
