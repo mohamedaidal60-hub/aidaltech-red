@@ -4,7 +4,6 @@ import {
     Code, Database, Globe, Smartphone, MessageSquare, CheckCircle, Menu, X,
     Rocket, Shield, Zap, Search, Cpu, BarChart, Mail, Phone, Clock, Gift
 } from 'lucide-react';
-import { sql } from '../lib/db';
 import toast from 'react-hot-toast';
 
 // --- ANIMATION VARIANTS ---
