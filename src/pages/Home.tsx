@@ -150,10 +150,20 @@ const Home = () => {
         e.preventDefault();
         setLoading(true);
         try {
-            await sql`
-                INSERT INTO leads (name, email, phone, service, description)
-                VALUES (${formData.name}, ${formData.email}, ${formData.phone}, ${formData.service}, ${formData.message})
-            `;
+            const response = await fetch('/api/leads', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: formData.name,
+                    email: formData.email,
+                    phone: formData.phone,
+                    service: formData.service,
+                    description: formData.message
+                })
+            });
+
+            if (!response.ok) throw new Error('API error');
+            
             toast.success('🚀 Demande envoyée ! On vous contacte sous 24h.');
             setFormData({ name: '', email: '', phone: '', service: 'web', message: '' });
         } catch (err) {

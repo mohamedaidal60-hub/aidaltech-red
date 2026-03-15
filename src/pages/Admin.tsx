@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { sql } from '../lib/db';
 import { LogOut, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import React from 'react';
@@ -9,19 +8,24 @@ const Admin = () => {
     const [leads, setLeads] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [password, setPassword] = useState('');
+    const [adminPassword, setAdminPassword] = useState('');
 
     useEffect(() => {
         const savedAuth = localStorage.getItem('aidaltech_admin_auth');
-        if (savedAuth === 'true') {
+        const savedPass = localStorage.getItem('aidaltech_admin_pass');
+        if (savedAuth === 'true' && savedPass) {
             setIsLoggedIn(true);
-            fetchLeads();
+            setAdminPassword(savedPass);
+            fetchLeads(savedPass);
         }
         setLoading(false);
     }, []);
 
-    const fetchLeads = async () => {
+    const fetchLeads = async (pass: string) => {
         try {
-            const data = await sql`SELECT * FROM leads ORDER BY created_at DESC`;
+            const response = await fetch(`/api/leads?password=${pass}`);
+            if (!response.ok) throw new Error('API error');
+            const data = await response.json();
             setLeads(data || []);
         } catch (error) {
             console.error('Error fetching leads:', error);
@@ -34,9 +38,11 @@ const Admin = () => {
         // Mot de passe par défaut pour le prototype : aidal2026
         if (password === 'aidal2026') {
             setIsLoggedIn(true);
+            setAdminPassword(password);
             localStorage.setItem('aidaltech_admin_auth', 'true');
+            localStorage.setItem('aidaltech_admin_pass', password);
             toast.success('Bienvenue Admin !');
-            fetchLeads();
+            fetchLeads(password);
         } else {
             toast.error('Mot de passe incorrect');
         }
@@ -44,7 +50,9 @@ const Admin = () => {
 
     const handleLogout = () => {
         setIsLoggedIn(false);
+        setAdminPassword('');
         localStorage.removeItem('aidaltech_admin_auth');
+        localStorage.removeItem('aidaltech_admin_pass');
         toast.success('Déconnecté');
     };
 
@@ -52,9 +60,12 @@ const Admin = () => {
         if (!confirm('Supprimer ce message ?')) return;
 
         try {
-            await sql`DELETE FROM leads WHERE id = ${id}`;
+            const response = await fetch(`/api/leads?id=${id}&password=${adminPassword}`, {
+                method: 'DELETE'
+            });
+            if (!response.ok) throw new Error('API error');
             toast.success('Message supprimé');
-            fetchLeads();
+            fetchLeads(adminPassword);
         } catch (error) {
             toast.error('Erreur suppression');
         }
