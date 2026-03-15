@@ -12,9 +12,9 @@ export default async function handler(req: any, res: any) {
                 VALUES (${name}, ${email}, ${phone}, ${service}, ${description})
             `;
             return res.status(200).json({ success: true });
-        } catch (error) {
-            console.error(error);
-            return res.status(500).json({ error: 'Database error' });
+        } catch (error: any) {
+            console.error('Insert error:', error);
+            return res.status(500).json({ error: 'Database error', details: error.message });
         }
     }
 
@@ -28,9 +28,9 @@ export default async function handler(req: any, res: any) {
         try {
             const data = await sql`SELECT * FROM leads ORDER BY created_at DESC`;
             return res.status(200).json(data);
-        } catch (error) {
-            console.error(error);
-            return res.status(500).json({ error: 'Database error' });
+        } catch (error: any) {
+            console.error('Select error:', error);
+            return res.status(500).json({ error: 'Database error', details: error.message });
         }
     }
 
@@ -44,9 +44,9 @@ export default async function handler(req: any, res: any) {
         try {
             await sql`DELETE FROM leads WHERE id = ${id}`;
             return res.status(200).json({ success: true });
-        } catch (error) {
-            console.error(error);
-            return res.status(500).json({ error: 'Database error' });
+        } catch (error: any) {
+            console.error('Delete error:', error);
+            return res.status(500).json({ error: 'Database error', details: error.message });
         }
     }
 
